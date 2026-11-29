@@ -7,6 +7,11 @@
 
 {% block content %}
     <main class="container-fluid start-content">
+        <!-- include alert page to handle alert messages -->
+        {% if result.status_code %}
+            {% include "alerts.html" ignore missing with context %}
+        {% endif %}
+
         {% if jobs.get('data_set', [])|length == 0 %}
             <div class="col-12 text-center py-5">
                 <div class="animate__animated animate__fadeInUp animate__slow mt-5">
@@ -106,7 +111,7 @@
                     </ul>
                 </div>
 
-                {% if result %}
+                {% if result and result is string %}
                     <span id="search_alert" class="col-12 text-warning fw-bold text-center animate__animated 
                     animate__fadeIn animate__slow" style="font-size: 11px;">
                         {{ result }}

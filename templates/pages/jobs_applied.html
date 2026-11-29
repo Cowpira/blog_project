@@ -11,7 +11,7 @@
     </style>
 
     <main class="container-fluid start-content">
-        {% if result|length > 0 %}
+        {% if aplications.get('data_set')|length > 0 %}
             <div class="row py-3 header-bg">
                 <div class="col d-flex justify-content-evenly ">
                     <a href="#" class="fp-fp-btn-posts btn btn-sm fp-orange-btn">Open</a>
@@ -33,26 +33,26 @@
                 </thead>
 
                 <tbody>
-                    {% for applic in result %}
+                    {% for aplic in aplications.get('data_set') %}
                         <tr>
                             <th scope="row" class="text-center small-texts fw-light">
-                                {{applic.company_name.split(' ')[0:2] | join(' ')}}
+                                {{aplic.company_name.split(' ')[0:2] | join(' ')}}
                             </th>
                             <th class="text-center small-texts fw-light">
                                 <span class="d-inline-block text-truncate" style="max-width: 295px;">
-                                    {{applic.job_position}}
+                                    {{aplic.job_position}}
                                 </span>
                             </th>
                             <th class="text-center small-texts fw-light">
                                 <span class="d-inline-block text-truncate" style="max-width: 295px;">
-                                    {{applic.applied_date.strftime('%B, %d %Y')}}
+                                    {{aplic.created.strftime('%B, %d %Y')}}
                                 </span>
                             </th>
                             <td class="text-center small-texts fw-bolder
-                                {% if 'receiving' in applic.job_status|lower %} text-success 
-                                {% elif 'analyzing' in applic.job_status|lower %} text-info
+                                {% if 'receiving' in aplic.job_status|lower %} text-success 
+                                {% elif 'analyzing' in aplic.job_status|lower %} text-info
                                 {% else %} text-danger {% endif %}">
-                                {{applic.job_status.split(' ')[0]}}
+                                {{aplic.job_status.split(' ')[0]}}
                             </td>
                         </tr>
                     {% endfor %}

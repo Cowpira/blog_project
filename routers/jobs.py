@@ -84,7 +84,7 @@ async def add_job(request: Request, page: int= 1, list: int=6,
                                                 {'request': request, 'result': result,
                                                 'languages': post.languages, 'user_in': cur_user})
     else:
-        jobs= await jobs_dao.list_all_jobs(db)
+        jobs= await jobs_dao.list_all_jobs(page, list, db)
         return await load_jobs(jobs, result, None, page, list, request, cur_user, db)
     
 
@@ -112,8 +112,8 @@ async def update_job(request: Request, page: int= 1, list: int=6, job_id: uuid.U
     result= await jobs_dao.update_job(await request.form(), job_id, db)
 
     if result.status_code == 200:
-        jobs= await jobs_dao.list_all_jobs(db)
-        return await load_jobs(jobs, None, None, page, list, request, result, cur_employee, db)
+        jobs= await jobs_dao.list_all_jobs(page, list, db)
+        return await load_jobs(jobs, result, None, page, list, request, cur_employee, db)
     else:
         edit_job= await jobs_dao.get_job_to_edit(job_id, db)
         return helper.templates.TemplateResponse("edit_job.html", {'request': request, 'result':'', 'edit_job': edit_job,
@@ -135,7 +135,7 @@ async def seach_jobs(request: Request, job_param: str= None, page: int=1, list: 
 
     if not jobs_found:
         result= f"No {job_param} jobs found!"
-        jobs_found= await jobs_dao.list_all_jobs(page, helper.total_items, db)
+        jobs_found= await jobs_dao.list_all_jobs(page, list, db)
 
     return await load_jobs(jobs_found, result, job_param, page, list, request, cur_user, db)
     
@@ -169,7 +169,7 @@ async def close_job(request: Request, page: int= 1, list: int=6, job_id: uuid.UU
     if not cur_employee:
         return await helper.login_expired()
     
-    jobs= await jobs_dao.list_all_jobs(db)
+    jobs= await jobs_dao.list_all_jobs(page, list, db)
     result= await jobs_dao.close_job(job_id, db)
 
     return await load_jobs(jobs, result, None, page, list, request, cur_employee, db)
@@ -183,7 +183,7 @@ async def job_apply(request: Request, page: int= 1, list: int=6, job_id: uuid.UU
     if not cur_dev:
         return await helper.login_expired()
     
-    jobs= await jobs_dao.list_all_jobs(db)
+    jobs= await jobs_dao.list_all_jobs(page, list, db)
     result= await jobs_dao.apply_dev_job(job_id, cur_dev, db)
 
     return await load_jobs(jobs, result, None, page, list, request, cur_dev, db)
