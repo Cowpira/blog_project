@@ -12,14 +12,10 @@
     {% endif %}
 
     <style>
-        .nav-link:hover{
-            font-weight: 600;
-            color: rgb(254, 143, 16);
-            text-decoration: underline;
-        }.nav-link:focus, .navlink-tab-menu.active{
-            color: black;
+        .navlink-answer:focus, .navlink-tab-menu{
             background-color: rgb(250, 117, 0);
-            font-weight: 700;
+            font-weight: 800;
+            border-radius: 45px;
         }
     </style>
 
@@ -38,7 +34,7 @@
                 </div>
             </div>
         {% else %}
-            <div class="container-fluid mb-5">
+            <div class="container-fluid mb-2">
                 <div class="row d-flex justify-content-evenly" style="z-index: 1;">
                     <!-- div to display post content -->
                     <div class="col-12 col-md-10 col-lg-8 mb-2 mt-2">
@@ -130,27 +126,33 @@
                                 This post has no answer yet!  
                             </div>
                         {% endif %}
+                    
+                        <div class="d-md-none offset-10 py-5 end-0" style="position: sticky; bottom: 30px;">
+                            <a href="{{url_for("list_posts")}}" class="return_post_btn" class="d-md-none mt-2">
+                                <i class="i_icon bi bi-arrow-left-circle-fill"></i> <span class="px-2">Return</span>
+                            </a>
+                        </div>
                     </div>
 
 
                     <!-- sidebar menu to lscroll spy to answers -->
                     <div class="col-md-2 d-none d-md-block sticky_sidebar_wrapper">
                         <div class="fp-font text-light fw-bolder small-texts hearder_label header-bg p-3 mt-2">
-                            Answered by 
+                            Answered by
                         </div>
 
-                       <div class="side_nav_menu">
+                       <div class="{% if answers %} side_nav_menu {% endif %}">
                             <div class="col-12 text-center p-0">
                                 <!-- LISTING ALL DEVELOPERS WHO ANSWERED THE POST -->
-                                <nav class="mt-3 text-center">
-                                    <div class="col-8 offset-2">
+                                <div id="navbar-answers" class="mt-4 text-center">
+                                    <div class="nav">
                                         {% for answer in answers  %}
-                                            <a class="nav-link fw-bolder nav_link_asnwers small-texts mb-3 active" href="#item-{{answer.Id}}">
+                                            <a class="col-8 offset-2 mb-2 text-muted nav-link navlink-answer" href="#item-{{answer.Id}}">
                                                 {{answer.write_answer.First_Name.split(" ")[0]}}
                                             </a>
                                         {% endfor %}
                                     </div>
-                                </nav>
+                                </div>
 
                                 {% if answers | length == 0 %} 
                                     <p class="mt-3 small-texts text-muted"> no answer yet!</p>
@@ -160,7 +162,8 @@
 
                         <!-- return to posts link -->
                         <div class="col d-flex justify-content-center mt-3 return_btn_wrapper">
-                            <a href="{{url_for("list_posts")}}" class="return_post_btn">
+                            <a href="{{url_for("list_posts")}}" class="return_post_btn" 
+                                {% if answers|length <= 0 %} style="margin-top: 550px;" {% endif %}>
                                 <i class="i_icon bi bi-arrow-left-circle-fill"></i> <span class="px-2">Return</span>
                             </a>
                         </div>

@@ -78,7 +78,7 @@
                         {% for lang in languages %}
                             <a class="langs" href="{{ url_for("post_search") }}?tag={{ lang | urlencode }}&list={{ posts.get('items_per_page', 6) }}"> 
                                 <img class="rounded mb-1" alt="{{ lang }} icon" width="25" height="25" loading="lazy"
-                                    src="{{ url_for('static', path='/images/' ~ lang ~ '.png') }}">
+                                    src="{{ url_for('static', path='/images/' ~ lang|lower ~ '.png') }}">
                                 
                                 <span class="smaller-texts">
                                     {% if lang == 'C_sharp' %}C#{% elif lang == 'C_pp' %}C++{% else %}{{ lang }}{% endif %} 
@@ -94,7 +94,7 @@
                                     src="{{ url_for('static', path='/images/' ~ lang ~ '.png') }}"><br>
                                 
                                 <span class="smaller-texts">
-                                    {% if lang == 'c_sharp' %}C#{% elif lang == 'c_pp' %}C++{% else %}{{ lang }}{% endif %}
+                                    {% if lang == 'C_sharp' %}C#{% elif lang == 'C_pp' %}C++{% else %}{{ lang }}{% endif %}
                                 </span>
                             </a>
                         {% endfor %}
