@@ -219,7 +219,6 @@ async def my_applications(request: Request, page: int= 1, list: int= 6, db: Sess
                           cur_dev: Developer= Depends(get_current_user)):
     if cur_dev:
         result= await jobs_dao.list_all_jobs_dev_application(cur_dev, page, list, db)
-        print(result)
 
         return helper.templates.TemplateResponse("jobs_applied.html", {
             'request': request, 'aplications': result, 'user_in': cur_dev

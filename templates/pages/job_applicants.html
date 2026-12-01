@@ -5,9 +5,15 @@
 {% endblock %}
 
 {% block content %}
+    <!-- include alert page to handle alert messages -->
+    {% if result.status_code %}
+        {% include "alerts.html" with context %}
+    {% endif %}
+
     <style>
         .table>:not(caption)>*>*{padding: 1.3rem .2rem;}
     </style>
+
     <main class="container-fluid start-content">
         <table class="table table-striped">
             <thead class="text-center">
@@ -15,12 +21,11 @@
                     <th scope="col" ><span class="text-dark fs-4">Position</span></th>
                     <th scope="col"><span class="text-dark fs-4">Aplicant</span></th>
                     <th scope="col"><span class="text-dark fs-4">Status</span></th>
-                    <th scope="col"><span class="text-dark fs-4">Resume</span></th>
                 </tr>
             </thead>
 
             <tbody>
-                {% if result|length == 0 %}
+                {% if result.status_code == 204 %}
                     <div class="col-10 offset-1 alert alert-warning global-alerts alert-dismissible text-center animate__animated animate__fadeInDown" 
                         style="color: rgb(206, 148, 66);">
                         
@@ -29,48 +34,159 @@
                         <i class="bi bi-bell-slash fw-bolder animate__animated animate__flash animate__delay-2s animate__repeat-3" 
                             style="font-size: 1.7rem;"></i> <br> This job has no aplicants yet!!
                     </div>
-                {% endif %}
+                {% else %}
                 
-                {% for aplic in result %}
-                    <tr>
-                        <th scope="row" class="text-center small-texts fw-light">
-                            {{aplic.job_position}}
-                        </th>
+                    {% for aplic in applicants.get('data_set') %}
+                        <tr>
+                            <th scope="row" class="text-center small-texts fw-light">
+                                {{aplic.job_position}}
+                            </th>
 
-                        <th class="text-center small-texts fw-light">
-                            <span class="d-inline-block" style="max-width: 295px;">
-                                {{aplic.f_name}} {{aplic.l_name}}
-                            </span>
-                        </th>
+                            <th class="col d-flex justify-content-around small-texts fw-light">
+                                <a href="#" class="text-success animate__animated animate__fadeIn 
+                                    animate__slower open-resume" data-id="{{ aplic.dev_id }}">
+                                    
+                                    <i class="bi bi-file-earmark-text-fill" data-bs-toggle="tooltip" data-bs-animation="false" 
+                                    data-bs-placement="top" title="{{aplic.f_name}}' resume" style="font-size: 1.2rem;"></i>
+                                </a>
 
-                        <th class="text-center fw-bold">
-                            <span class="d-inline-block {{'text-success' if 'Receiving' in aplic.job_status}}
-                                {{'text-danger' if 'Closed' in aplic.job_status}} {{'text-warning' if 'Analyzing' in aplic.job_status}}" 
-                                style="max-width: 295px;">
-                                {{aplic.job_status.split(' ')[0]}}
-                            </span>
-                        </th>
+                                <span class="d-inline-block" style="max-width: 295px;">
+                                    {{aplic.f_name }} {{ aplic.l_name}}
+                                </span>
+                            </th>
 
-                        <th class="text-center fw-light">
-                            <a href="#" class="text-success animate__animated animate__fadeIn 
-                                animate__delay-1s animate__slower open-resume" data-id="{{ aplic.dev_id }}">
-                                
-                                <i class="bi bi-file-earmark-text-fill" data-bs-toggle="tooltip" data-bs-animation="false" data-bs-placement="top" 
-                                title="{{aplic.f_name}}' resume" style="font-size: 1.4rem;"></i>
-                            </a>
-                        </th>
-                    </tr>
-                {% endfor %}
+                            <td class="text-center small-texts fw-bolder">
+                                <span class="{% if 'Sub' in aplic.feedback %}text-marine
+                                {% elif 'Rev' in aplic.feedback %}text-warning{% elif 'Inter' in aplic.feedback %}
+                                text-info{% elif 'Not' in aplic.feedback %}text-danger{% else %}text-orange{% endif %}">
+
+                                    {% if 'Sub' in aplic.feedback %}
+                                        <i class="bi bi-check-circle-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Rev' in aplic.feedback %}
+                                    <i class="bi bi-eye-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Inter' in aplic.feedback %}
+                                        <i class="bi bi-calendar2-week-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Not' in aplic.feedback %}
+                                        <i class="bi bi-hand-thumbs-down-fill" style="font-size: 1.2rem;"></i>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill" style="font-size: 1.2rem;"></i>
+                                    {% endif %}
+                                    {{ aplic.feedback }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#mdl-edit-aplicant-status" 
+                                    data-aplic-job-id="{{ aplic.aplic_job_id }}" data-aplic-dev-id="{{ aplic.dev_id }}" 
+                                    data-aplic-name="{{ aplic.f_name }} {{ aplic.l_name }}" 
+                                    data-aplic-status="{{ aplic.feedback }}" title="Edit Status"
+                                    class="fp-buttons fp-btn-posts fp-btn-post-edit px-2 py-1 d-inline-block">
+                                    </i> <i class="bi bi-pen-fill"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
             </tbody>
         </table>
 
         <!-- div is to display the developer modal -->
         <div id="dislay_modal_resume"></div>
 
-        <div class="d-flex justify-content-center" {% if result|length == 0 %} style="margin-top: 10rem;" {% endif %}>
+        <div class="d-flex justify-content-center" {% if result.status_code == 204 %} style="margin-top: 10rem;" {% endif %}>
             <a href="{{url_for("my_jobs")}}" class="fp-buttons fp-orange-btn">
                 <i class="bi bi-arrow-left-circle-fill" style="font-size: 1.3rem;"></i> &nbsp; Return
             </a>
         </div>
     </main>
+
+    <!-- MODAL EDIT APPLICATION STATUS -->
+    <div class="modal gen-mdl" id="mdl-edit-aplicant-status" tabindex="-1"
+        data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="editStatusBackdrop" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header d-flex justify-content-around">
+                    <h1 class="col-10 title-headers text-center">
+                        <i class="bi bi-person-x" style="font-size: 2.2rem;"></i>
+                        Application Status
+                    </h1>
+
+                    <a href="#" class="gen-mdl-close btn-close-modal position-absolute p-1 top-0 end-0">
+                        <i class="bi bi-x-circle-fill" style="font-size: 1.7rem;"></i>
+                    </a>
+                </div>
+
+                <form class="needs-validation" novalidate action="{{url_for("update_application_status")}}" method="POST">
+                    <div class="modal-body row d-flex justify-content-center">
+                        <div class="col-12 col-md-8 mb-4">
+                            <div class="col mb-3 d-flex justify-content-between header-bg text-center p-3 text-muted">
+                                <div class="text-light">
+                                    Applicant <br>
+                                    <b id="mdl_aplic_name" class="fs-4 fw-bolder text-orange"></b>
+                                </div>
+                                <div class="text-light">
+                                    Status <br>
+                                    <b id="mdl_aplic_status" class="fs-4 fw-bolder text-orange"></b>
+                                </div>
+                            </div>
+
+                            <span class="form-label fw-light text-dark">
+                                Select Status <span class="text-danger">*</span>
+                            </span>
+
+                            <input id="mdl_aplic_job_id" type="hidden" name="aplic_job_id"></input>
+                            <input id="mdl_aplic_dev_id" type="hidden" name="aplic_dev_id"></input>
+
+                            <select class="form-select form-control" tabindex="1" id="mdl_new_aplic_status" 
+                                name="new_aplic_status" aria-label="Select a status">
+
+                                <option value="">Select a status</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="In Review">In Review</option>
+                                <option value="Interview Scheduled">Interview Scheduled</option>
+                                <option value="Not Selected">Not Selected</option>
+                                <option value="Position Closed">Postion Closed</option>
+                            </select>
+
+                            <span class="smaller-texts text-danger">* required field</span>
+                       
+                            <div class="col-12 text-center">
+                                <span id="form_valid" class="d-none alert-field animate__animated 
+                                    animate__fadeInUp animate__slow">Red fields are required!
+                                </span>
+                            </div>
+                        </div>
+                    
+                        <div class="modal-footer d-flex justify-content-center">
+                            <button type="submit" name="action" class="fp-buttons fp-orange-btn" 
+                                onclick="validate_update_applic_status()">
+                                <i class="bi bi-pen-fill" style="font-size: 1.3rem;"></i> Update
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const actionModal = document.getElementById('mdl-edit-aplicant-status');
+        
+        actionModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            
+            // Extract the data to insert into modal
+            const aplicJobId = button.getAttribute('data-aplic-job-id');
+            const aplicDevId = button.getAttribute('data-aplic-dev-id');
+            const aplicStatus = button.getAttribute('data-aplic-status');
+            const aplicName = button.getAttribute('data-aplic-name');
+        
+            // Update the modal's content and hidden input
+            document.getElementById('mdl_aplic_job_id').value= aplicJobId;
+            document.getElementById('mdl_aplic_dev_id').value= aplicDevId;
+            document.getElementById('mdl_aplic_status').value = aplicStatus;
+            document.getElementById('mdl_aplic_name').textContent = aplicName;
+            document.getElementById('mdl_new_aplic_status').value= aplicStatus
+        });
+    </script>
 {% endblock %}

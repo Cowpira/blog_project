@@ -194,7 +194,7 @@ def delete_post(post_id: uuid.UUID, db: Session= Depends(get_db)):
 
 # function to list all posts by developer
 @restrict_api.get('/my_posts/{page}&{list}', include_in_schema= False)
-async def my_posts(request: Request, page: int= 1,  list: int=4, db: Session= Depends(get_db), 
+async def my_posts(request: Request, page: int= 1,  list: int=6, db: Session= Depends(get_db), 
                     cur_user: Developer= Depends(get_current_user)):
     if cur_user:
         result= await post_dao.search_post(languages, None, None, page, list, cur_user.Id, db)

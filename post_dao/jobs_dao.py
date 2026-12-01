@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import uuid
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, aliased, joinedload
 from data_model.models import Company, Developer, Jobs, Job_Application
@@ -58,7 +59,7 @@ async def add_job(data, cur_employee, db: Session):
 # function to get all jobs by employee ID
 async def list_jobs_by_employee(cur_employee, page, items_total, db: Session):
     query= (select(Jobs)
-        .where(Jobs.employeer_id == cur_employee.Id)
+        .filter(Jobs.employeer_id == cur_employee.Id)
     )
 
     return helper.global_data_pagination(query, page, items_total, db)
@@ -217,7 +218,8 @@ async def apply_dev_job(job_id, cur_dev, db: Session):
             application= Job_Application( 
                 Created= datetime.now(timezone.utc),
                 job_id= job_id,
-                dev_id= cur_dev.Id
+                dev_id= cur_dev.Id,
+                Feedback='Submitted'
             )
 
             db.add(application)
@@ -227,7 +229,27 @@ async def apply_dev_job(job_id, cur_dev, db: Session):
             return http_responses.status_200_ok("bi bi-check2-all", f"Congrats {cur_dev.First_Name} you successfully applied for {job_title }. \n Good lucky")
     except ValueError:
         return http_responses.status_204_no_content("bi bi-clipboard-x-fill", "There is no job available yet!")
-    
+
+
+
+# function to update a pllicant status
+async def update_application(data, db: Session):
+    dev_uuid= uuid.UUID(data.get("aplic_dev_id"))
+
+    query= select(Job_Application).filter(Job_Application.dev_id == dev_uuid)
+    applic_found= db.execute(query).scalar()
+
+    if applic_found:
+        applic_found.Feedback= data.get('new_aplic_status')
+
+        db.add(applic_found)
+        db.commit()
+        db.refresh(applic_found)
+
+        return True
+    else:
+        return http_responses.status_404_not_found("bi bi-exclamation-diamond-fill", "Could not updated applicant status. Try again!");
+
 
 
 # function to list all jobs applications by developer ID
@@ -237,8 +259,9 @@ async def list_all_jobs_dev_application(cur_dev, page, items_total, db: Session)
             select(
                 Company.Company.label("company_name"),
                 Jobs.Title.label("job_position"),
+                Job_Application.Feedback.label("feedback"),
                 Job_Application.Created.label("created"),
-                Jobs.Status.label("job_status")  
+                Jobs.Status.label("job_status")
             )
             .join(Jobs, Job_Application.job_id == Jobs.Id)
             .join(Company, Jobs.company_id == Company.Id)
@@ -271,22 +294,20 @@ async def get_jobs_applies(cur_dev, page, items_total, db: Session):
 async def list_job_applicants(job_id, page, items_total,  db: Session):
     dev_alias= aliased(Developer, flat=True)
 
-    try:
-        query= (select(
-                Jobs.Title.label("job_position"),
-                dev_alias.Id.label('dev_id'),
-                dev_alias.First_Name.label("f_name"),
-                dev_alias.Last_Name.label("l_name"),
-                Jobs.Status.label("job_status")  
-            ) 
-            .select_from(Job_Application) 
-            .join(Job_Application.application_job) 
-            .join(Job_Application.dev_applied.of_type(dev_alias)) 
-            .filter(Job_Application.job_id == job_id)
-            .order_by(Job_Application.Created.desc())
-        )
+    query= (select(
+            Jobs.Title.label("job_position"),
+            dev_alias.Id.label('dev_id'),
+            dev_alias.First_Name.label("f_name"),
+            dev_alias.Last_Name.label("l_name"),
+            Jobs.Status.label("job_status"),
+            Job_Application.job_id.label('aplic_job_id'),
+            Job_Application.Feedback.label('feedback') 
+        ) 
+        .select_from(Job_Application) 
+        .join(Job_Application.application_job) 
+        .join(Job_Application.dev_applied.of_type(dev_alias)) 
+        .filter(Job_Application.job_id == job_id)
+        .order_by(Job_Application.Created.desc())
+    )
 
-        return helper.global_data_pagination(query, page, items_total, db)
-    except ValueError:
-        return http_responses.status_503_service_unavailable("bi bi-database-fill-x", 
-                                                            "Could not retrieve data. Try again!!!")
+    return helper.global_data_pagination(query, page, items_total, db)

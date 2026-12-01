@@ -460,6 +460,7 @@ class Job_Application(Base):
 
     Id: Mapped[uuid.UUID]= mapped_column(Uuid(as_uuid=True), primary_key= True, index=True, nullable=False, default=uuid.uuid4)
     Created: Mapped[datetime]= mapped_column(DateTime(timezone= True), nullable= False, default=lambda: datetime.now(timezone.utc))
+    Feedback: Mapped[str | None]= mapped_column(String(100), nullable= True)
 
     job_id: Mapped[uuid.UUID]= mapped_column(Uuid(as_uuid=True), ForeignKey("jobs.Id", ondelete="CASCADE"), nullable= False, index=True)
     application_job: Mapped["Jobs"]= relationship(back_populates="job_application")

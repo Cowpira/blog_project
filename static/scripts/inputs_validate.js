@@ -182,6 +182,15 @@ function validate_portfolio(){
     }
 }
 
+function validate_update_applic_status(){
+    let form = document.getElementById("form_valid");
+    var new_status= document.getElementById("new_aplic_status").value;
+
+    if (new_status === 'Select a title' || new_status == "" ){
+        form.classList.remove('d-none');
+    }
+}
+
 
 //  ============  VALIDATING FORMS FOR MODALS ===================
 function validate_answer_post(){

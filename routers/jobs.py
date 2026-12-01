@@ -1,6 +1,7 @@
 import os, io, uuid
 from typing import List
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 from post_dao import developers_dao, jobs_dao, portfolio_dao
 from routers import post
@@ -126,9 +127,6 @@ async def update_job(request: Request, page: int= 1, list: int=6, job_id: uuid.U
 async def seach_jobs(request: Request, job_param: str= None, page: int=1, list: int=6, 
                     cur_user: Person= Depends(get_current_user), db: Session= Depends(get_db)):
 
-    if list and list >= 1:
-        helper.total_items= list
-
     # list all jobs found by parameter 
     jobs_found= await jobs_dao.search_jobs(job_param, states, contracts, durations, locations, page, helper.total_items, db)
     result= None
@@ -143,22 +141,20 @@ async def seach_jobs(request: Request, job_param: str= None, page: int=1, list: 
 
 # function to list all jobs posted by a employee
 @restrict_api.get('/my_jobs', include_in_schema=False)
-async def my_jobs(request: Request, page: int=1, list: int=6, cur_employee: Employee= Depends(get_current_user), 
-                db: Session= Depends(get_db)):
+async def my_jobs(request: Request, page: int=1, list: int=6, 
+                cur_emp: Employee= Depends(get_current_user), db: Session= Depends(get_db)):
     
-    if not cur_employee:
+    if not cur_emp:
         return await helper.login_expired()
     
-    if list and list >= 1:
-        helper.total_items= list
+    jobs_posted= await jobs_dao.list_jobs_by_employee(cur_emp, page, list, db)
+    result= None
     
-    jobs_list= await jobs_dao.list_jobs_by_employee(cur_employee, page, list, db)
-
-    if jobs_list:
-        result= http_responses.status_204_no_content("bi bi-clipboard-x-fill", "Sorry, you have not post job yet!")
+    if not jobs_posted:
+        result= http_responses.status_204_no_content("bi bi-clipboard-x-fill", "You have not post job yet!")
 
     return helper.templates.TemplateResponse("my_jobs.html",
-                                            {'request': request, 'result': result, 'jobs': jobs_list, 'user_in': cur_employee})
+                                            {'request': request, 'result': result, 'jobs': jobs_posted, 'user_in': cur_emp})
     
 
 
@@ -183,23 +179,54 @@ async def job_apply(request: Request, page: int= 1, list: int=6, job_id: uuid.UU
     if not cur_dev:
         return await helper.login_expired()
     
-    jobs= await jobs_dao.list_all_jobs(page, list, db)
+    jobs_list= await jobs_dao.list_all_jobs(page, list, db)
     result= await jobs_dao.apply_dev_job(job_id, cur_dev, db)
 
-    return await load_jobs(jobs, result, None, page, list, request, cur_dev, db)
+    return await load_jobs(jobs_list, result, None, page, list, request, cur_dev, db)
 
 
 
 # function to list all job applicants
 @restrict_api.get('/job_applicants/{job_id}', include_in_schema= False)
-async def job_applicants(request: Request, job_id: uuid.UUID, cur_emp: Employee= Depends(get_current_user),
-                        db: Session= Depends(get_db)):
+async def job_applicants(request: Request, page: int=1, list: int=6, job_id: uuid.UUID | int=0, 
+                        cur_emp: Employee= Depends(get_current_user), db: Session= Depends(get_db)):
     if not cur_emp:
         return await helper.login_expired()
     
-    result= await jobs_dao.list_job_applicants(job_id, db)
+    applicants_list= await jobs_dao.list_job_applicants(job_id, page, list, db)
+
+    if len(applicants_list) > 0:
+        result= None
+    else:
+        result= http_responses.status_204_no_content("bi bi-database-dash", "There is no applicants for this job!!")
+
     return helper.templates.TemplateResponse("job_applicants.html", { "request": request, 'result': result, 
-                                                                    'user_in': cur_emp})
+                                                                    'applicants': applicants_list, 'user_in': cur_emp})
+
+
+@restrict_api.post('', include_in_schema=False)
+async def update_application_status(request: Request,  page: int=1, list: int=6, 
+                                    cur_emp: Employee= Depends(get_current_user), db: Session= Depends(get_db)):
+    if not cur_emp:
+        return await helper.login_expired()
+
+
+    data= await request.form()
+    job_id= uuid.UUID(data.get("aplic_job_id"))
+    applicants_list= await jobs_dao.list_job_applicants(job_id, page, list, db)
+  
+    result= await jobs_dao.update_application(data, db)
+    
+    if not type(bool):
+        return helper.templates.TemplateResponse("job_applicants.html", 
+                                                { "request": request, 'result': result, 
+                                                'applicants': applicants_list, 'user_in': cur_emp})
+    else:
+        return RedirectResponse(
+            url=f"/restricted/job_applicants/{job_id}", 
+            status_code= status.HTTP_303_SEE_OTHER
+        )
+
 
 
 

@@ -28,7 +28,7 @@
                         <th scope="col" ><span class="text-dark fs-4">Company</span></th>
                         <th scope="col" ><span class="text-dark fs-4">Position</span></th>
                         <th scope="col"><span class="text-dark fs-4">Applied</span></th>
-                        <th scope="col"><span class="text-dark fs-4">Status</span></th>
+                        <th scope="col"><span class="text-dark fs-4">Feedback</span></th>
                     </tr>
                 </thead>
 
@@ -36,24 +36,40 @@
                     {% for aplic in aplications.get('data_set') %}
                         <tr>
                             <th scope="row" class="text-center small-texts fw-light">
-                                {{aplic.company_name.split(' ')[0:2] | join(' ')}}
+                                {{ aplic.company_name.split(' ')[0] }}
                             </th>
+
                             <th class="text-center small-texts fw-light">
                                 <span class="d-inline-block text-truncate" style="max-width: 295px;">
-                                    {{aplic.job_position}}
+                                    {{ aplic.job_position }}
                                 </span>
                             </th>
+
                             <th class="text-center small-texts fw-light">
                                 <span class="d-inline-block text-truncate" style="max-width: 295px;">
-                                    {{aplic.created.strftime('%B, %d %Y')}}
+                                    {{ aplic.created.strftime('%m/%d/%Y') }}
                                 </span>
                             </th>
-                            <td class="text-center small-texts fw-bolder
-                                {% if 'receiving' in aplic.job_status|lower %} text-success 
-                                {% elif 'analyzing' in aplic.job_status|lower %} text-info
-                                {% else %} text-danger {% endif %}">
-                                {{aplic.job_status.split(' ')[0]}}
-                            </td>
+
+                            <td class="text-center small-texts fw-bolder">
+                                <span class="{% if 'Sub' in aplic.feedback %}text-marine
+                                {% elif 'Rev' in aplic.feedback %}text-warning{% elif 'Inter' in aplic.feedback %}
+                                text-info{% elif 'Not' in aplic.feedback %}text-danger{% else %}text-orange{% endif %}">
+
+                                    {% if 'Sub' in aplic.feedback %}
+                                        <i class="bi bi-check-circle-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Rev' in aplic.feedback %}
+                                    <i class="bi bi-eye-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Inter' in aplic.feedback %}
+                                        <i class="bi bi-calendar2-week-fill" style="font-size: 1.2rem;"></i>
+                                    {% elif 'Not' in aplic.feedback %}
+                                        <i class="bi bi-hand-thumbs-down-fill" style="font-size: 1.2rem;"></i>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill" style="font-size: 1.2rem;"></i>
+                                    {% endif %}
+                                    {{ aplic.feedback }}
+                                </span>
+                            </td>  
                         </tr>
                     {% endfor %}
                 </tbody>
