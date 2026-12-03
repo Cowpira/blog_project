@@ -12,97 +12,63 @@
     {% endif %}
     
     <main class="container-fluid start-content">
-        {% if result and result.status_code == 204 %}
-            <div class="row text-center" style="color: coral; padding-top:11rem;">
-                <div class="animate__animated animate__fadeInDown animate__delay-1s">
-                    <i class="{{result.detail[0]}} animate__animated animate__flash animate__slower 
-                    animate__delay-3s animate__infinite" style="font-size: 5rem;"></i>
-                </div>
-                
-                <div class="py-2 fs-1 animate__animated animate__fadeInUp animated__slower animate__delay-3s">
-                    <span class="fw-bolder">{{result.status_code}}</span> <br>{{result.detail[1] | safe}}
-                </div>
-            </div>
-        {% elif search != 'None' %}
-            <div class="row py-2 justify-content-around" style="background-color: rgba(36, 36, 36, 0.895);">
-                <!-- dropdown to select developers per page -->
-                <div class="col-3 mt-2" data-pagination-limit data-storage-key="total_items" 
-                    data-radio-name="devs" data-current-limit="{{ developers.get('items_per_page', 4) }}" 
-                    data-url-template="{{ website_url }}/developers?page=1&list={limit}">
+        <div class="row py-2 justify-content-around" style="background-color: rgba(36, 36, 36, 0.895);">
+            <!-- dropdown to select developers per page -->
+            <div class="col-3 mt-2" data-pagination-limit data-storage-key="total_items" 
+                data-radio-name="devs" data-current-limit="{{ developers.get('items_per_page', 6) }}" 
+                data-url-template="{{ website_url }}/developers?page=1&list={limit}">
 
-                    <a href="#" class="fp-buttons fp-orange-btn dropdown-toggle" type="button" id="dropdownMenuCheck" 
-                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">View
-                    </a>
+                <a href="#" class="fp-buttons fp-orange-btn dropdown-toggle" type="button" id="dropdown_dev_limit" 
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">View
+                </a>
 
-                    <ul class="dropdown-menu col-4 col-sm-3" aria-labelledby="dropdownMenuCheck">
-                        {% for limit in limit_items %}
-                            <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="radio" name="users" value="{{ limit }}" 
+                <ul class="dropdown-menu col-4 col-sm-3" aria-labelledby="dropdown_dev_limit">
+                    {% for limit in allowed_limit %}
+                        <div class="form-check d-flex justify-content-center">
+                            <input class="form-check-input" type="radio" name="devs" value="{{ limit }}" 
                                 id="limit_dev_{{ limit }}" {% if limit == developers.get('items_per_page') %}checked{% endif %}>
 
-                                <p class="small-texts fw-light text-light ms-2" for="limit_dev_{{ limit }}">
-                                    {{ limit }} developers
-                                </p>
-                            </div>
-                        {% endfor %}
-                    </ul>
-                </div>
+                            <p class="small-texts fw-light text-light ms-2" for="limit_dev_{{ limit }}">
+                                {{ limit }} developers
+                            </p>
+                        </div>
+                    {% endfor %}
+                </ul>
+            </div>
 
-                <!-- link for new users to sign up -->
-                {% if not user_in %}
-                    <div class="d-none d-sm-block col-sm-3 text-center">
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#modalNewUser" class="ms-1 fp-links">
-                            <i class="bi bi-person-fill-add"></i> <br> New here?
-                        </a>
+            <!-- link for new users to sign up -->
+            {% if not user_in %}
+                <div class="d-none d-sm-block col-sm-3 text-center">
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#modalNewUser" class="ms-1 fp-links">
+                        <i class="bi bi-person-fill-add"></i> <br> New here?
+                    </a>
+                </div>
+            {% endif %}
+               
+            <!-- seach field -->
+            <div class="col-8 col-sm-5 col-md-4 mt-1">
+                <form class="row justify-content-around needs-validation" novalidate 
+                    action="{{ url_for('search_dev') }}" method="GET">
+                    
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control search-input search_obj" name="input_param" maxlength="50"
+                            value="{{ request.query_params.get('param', '') if request else '' }}" id="search"
+                            placeholder="Search by name, email, language..." required>
+
+                        <button class="col-3 fp-buttons fp-orange-btn p-0 text-center" type="submit">
+                            <i class="bi bi-search fw-bolder" style="font-size: 1.1rem;"></i>
+                        </button>
+                    </div>
+                </form>
+
+                {% if param %}
+                    <div id="search_alert" class="col-12 fw-bold text-warning text-center mt-1 animate__animated 
+                        animate__slideInDown animate__slow" style="font-size: 11px;">
+                        {{ param }}
                     </div>
                 {% endif %}
-               
-                <!-- seach field -->
-                <div class="col-8 col-sm-5 col-md-4 mt-1">
-                    <form class="row justify-content-around needs-validation" novalidate 
-                        action="{{ url_for('search_developer') }}" method="GET">
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control search-input search_obj" name="search_dev" maxlength="50"
-                                value="{{ request.query_params.get('search_dev', '') if request else '' }}" id="search_dev_input"
-                                placeholder="Search by name, email, language..." required>
-
-                            <button class="col-3 fp-buttons fp-orange-btn p-0 text-center" type="submit">
-                                <i class="bi bi-search fw-bolder" style="font-size: 1.1rem;"></i>
-                            </button>
-                        </div>
-                    </form>
-
-                    {% if null_search %}
-                        <div id="search_alert" class="col-12 fw-bold text-warning text-center mt-1 animate__animated 
-                        animate__slideInDown animate__slow" style="font-size: 11px;">
-                            {{ search }} not found!
-                        </div>
-                    {% endif %}
-                </div>
             </div>
-
-        {% else %}
-            <div class="row py-3 mb-4 align-items-center">
-                <div class="col-12 d-flex flex-wrap justify-content-around align-items-center action_bar_menu">
-                    <p class="smaller-texts fw-light text-dark m-0 mt-1 px-3 py-2 badge rounded-pill bg-light border">
-                        {{ developers.get('items_found', 0) }} Developers found
-                    </p>
-
-                    <a href="{{ url_for("developers") }}?page=1&list={{ developers.get('items_per_page') }}" 
-                        class="fp-links d-flex align-items-center py-2">
-                        <i class="bi bi-arrow-counterclockwise" style="font-size: 15px;"></i> Return
-                    </a>
-
-                    {% if not user_in %}
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#modalNewUser" 
-                            class="fp-links d-flex align-items-center py-2">
-                            <i class="bi bi-person-add" style="font-size: 15px;"></i> <br> New here?
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
-        {% endif %}
-
+        </div>
 
         <!-- check if items per page is withim the limit -->
         <div class="developers-cards-row mt-4">
@@ -129,7 +95,7 @@
                     </a>
                 </div>
             {% endif %}
-
+            <span>{{msg}}</span>
             {% for dev in developers.get('data_set', []) %}
                 {% include "developers_layout.html" with context %}
             {% endfor %}

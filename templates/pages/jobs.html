@@ -31,12 +31,15 @@
         {% else %}
             <!-- menu bar for filters -->
             <div class="row header-bg text-center">
-                <div class="col-2 p-3">
-                    <a class="fp-buttons fp-orange-btn dropdown-toggle" 
-                        href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                        View
+                <div class="col-2 p-3" data-pagination-limit data-storage-key="total_items"
+                    data-radio-name="jobs" data-current-limit="{{ jobs.get('items_per_page', 6) }}"
+                    data-url-template="{{ website_url }}/jobs?page=1&list={limit}">
+                    
+                    <a href="#" class="fp-buttons fp-orange-btn dropdown-toggle" type="button" id="dropdown_jobs_limit" 
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">View
                     </a>
-                    <ul class="dropdown-menu px-3" aria-labelledby="dropdownMenuCheck">
+
+                    <ul class="dropdown-menu px-3" aria-labelledby="dropdown_jobs_limit">
                         {% for item in limit_items %}
                             <div class="form-check ms-3 mb-3">
                                 <input class="form-check-input" type="radio" name="jobs" value="{{item}}" id="{{item}}_jobs">
@@ -569,35 +572,5 @@
                 {% endif %}
             </div>
         {% endif %}
-
-        <script>
-            //get the value user selected to load total items per page
-            document.addEventListener('DOMContentLoaded', function() {
-                const radio_selected = document.querySelectorAll('input[name="jobs"]');
-
-                radio_selected.forEach(function(radio) {
-                    radio.addEventListener('change', function() {
-                        if (this.checked) {
-                            localStorage.clear;
-                            const total_jobs = this.value;
-                            localStorage.setItem('total_jobs', total_jobs);
-                            window.location.href = "{{ website_url }}/jobs?page=1&list="+localStorage.getItem('total_jobs');
-                            return localStorage;
-                        }
-                    });
-                });
-            });
-
-            // keep total items radio selected after reload the page
-            window.addEventListener('load', function() {
-                const storedValue = localStorage.getItem('total_jobs');
-                if (storedValue) {
-                    const radioToSelect = document.querySelector(`input[type="radio"][name="jobs"][value="${storedValue}"]`);
-                    if (radioToSelect) {
-                        radioToSelect.checked = true;
-                    }
-                }
-            });
-        </script>
     </main>
 {% endblock %}

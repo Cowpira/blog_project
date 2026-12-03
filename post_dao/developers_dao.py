@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 
 # function to list users
-async def list_users(page, items_total, db: Session):
+async def list_all_developers(page, items_total, db: Session):
     return helper.global_data_pagination(Developer, page, items_total, db)
 
 
@@ -227,9 +227,9 @@ async def developer_by_id(dev_id, db: Session):
 
 
 # function to search a developer by name or email
-async def search_user(page, items_total, param, db: Session):
+async def search_developer(param, page, items_total, db: Session):
     search_param= f"%{param}%"
-
+    
     query= (
         select(Developer)
         .outerjoin(Work, Developer.Id == Work.dev_id) 

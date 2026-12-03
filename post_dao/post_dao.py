@@ -113,12 +113,14 @@ async def search_post(languages, tag, param, page, items_total, author_id, db: S
 
         query= (
             select(Post).join(Developer)
-            .where(or_(
-                Post.dev_id == author_uuid,
-                Post.Title.ilike(input_param), 
-                Post.Tag.ilike(input_param), 
-                Developer.First_Name.ilike(input_param), 
-                Developer.Last_Name.ilike(input_param))
+            .where(
+                or_(
+                    Post.dev_id == author_uuid,
+                    Post.Title.ilike(input_param), 
+                    Post.Tag.ilike(input_param), 
+                    Developer.First_Name.ilike(input_param), 
+                    Developer.Last_Name.ilike(input_param)
+                )
             )
             .order_by(Post.Id.desc())
         )

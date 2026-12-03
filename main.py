@@ -171,13 +171,13 @@ app.include_router(login.public_api, tags=['Auth'], prefix='/login')
 
 
 # ROUTER FOR SEARCH USERS OR POSTS
-app.include_router(developers.search_dev, tags=['Search'], prefix='/search_dev')
+app.include_router(developers.search_dev_api, tags=['Search'], prefix='/search_dev')
 app.include_router(post.search_post_api, tags=['Search'], prefix='/search_post')
 
 
 # ROUTER FOR UNAUTHENTICATED USERS
 app.include_router(employeer.public_api, tags=['Public'], prefix='/employeer')
-app.include_router(developers.public_api, tags=['Public'], prefix='/develoeprs')
+app.include_router(developers.public_api, tags=['Public'], prefix='/developers')
 app.include_router(post.public_api, tags=['Public'], prefix='/posts')
 app.include_router(jobs.public_api, tags=['Public'], prefix='/jobs')
 

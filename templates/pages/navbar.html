@@ -8,6 +8,7 @@
             <!-- LINK FOR SMALL SCREEN HAMBURGUER MENU -->
             <a class="link_menu" href="#" aria-controls="primary-navigation" aria-expanded="false" data-bs-target="#navbarNavDropdown"
                 aria-controls="navbarNavDropdown" data-bs-toggle="collapse" aria-label="Toggle navigation">
+                
                 <svg class="hamburger" viewBox="0 0 100 100" width="35">
                     <rect class="line top" width="82" height="6" x="10" y="22" rx="5"></rect>
                     <rect class="line middle" width="82" height="6" x="10" y="47" rx="5"></rect>
@@ -78,7 +79,8 @@
                                     <i class="bi bi-person-workspace ms-2"></i>&nbsp; Employeer
                                 </a>
                                 
-                                <a href="{{url_for("add_developer")}}?new_user=1" class="dropdown-item small-texts {{'active' if active_page == 'new_developer'}}">
+                                <a href="{{url_for("add_developer")}}?new_user=1" class="dropdown-item small-texts 
+                                    {{'active' if active_page == 'new_developer'}}">
                                     <i class="bi bi-code-slash ms-2"></i>&nbsp; Developer
                                 </a>
                                 <li><hr class="dropdown-divider"></li>

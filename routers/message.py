@@ -4,7 +4,7 @@ from data_model.models import Developer, Employee, Person
 from services import helper
 from services.authentication import get_current_user
 from services.db_connection import get_db
-from routers.developers import developers_page_destination
+from routers.developers import list_developers
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, Request
 from data_model.models import Person
@@ -52,7 +52,7 @@ async def new_message(request: Request, msg_to: uuid.UUID, cur_user: Person= Dep
         data= await request.form()
         result= await message_dao.send_message(data.get("msg_to_send"), cur_user, None, msg_to, 0, False, db)
 
-        return await developers_page_destination(request, None, 1, cur_user, result, db)
+        return await list_developers(request, 1, 6, cur_user, None, result, db)
     else:
         return await helper.login_expired()
 

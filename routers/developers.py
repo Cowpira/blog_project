@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 # user api routers global variables
 public_api= APIRouter()
 restrict_api= APIRouter()
-search_dev= APIRouter()
+search_dev_api= APIRouter()
 
 
 ##############################################################################################################################
@@ -33,25 +33,13 @@ async def load_my_dev_account(request, result, cur_user, db):
 
 
 # function to paginate developers and return HTML page
-async def developers_page_destination(request, search_dev, page, list, cur_user, result, db):
-    null_search = False
-
-    # getting all developer and their resume
-    if search_dev:
-        dev_list= await developers_dao.search_user(page, list, search_dev, db)
-
-        if not dev_list:
-            null_search= True
-            dev_list= await developers_dao.list_users(page, list, db)
-    else:
-        dev_list= await developers_dao.list_users(page, list, db)
-
+async def list_developers(request, result, page, list, param, cur_user, db):
+    dev_list= await developers_dao.list_all_developers(page, list, db)
 
     return helper.templates.TemplateResponse(
         "developers.html", {
-            'request': request, 'user_in': cur_user, 'search': search_dev, 'null_search': null_search,
-            'result': result, 'developers': dev_list, 'limit_items': sorted(helper.ALLOWED_LIMITS),
-            'website_url': os.environ.get("website_url")
+            'request': request, 'user_in': cur_user, 'param': param, 'result': result, 'developers': dev_list, 
+            'allowed_limit': sorted(helper.ALLOWED_LIMITS), 'website_url': os.environ.get("website_url")
         }
     )
 
@@ -64,17 +52,25 @@ async def developers_page_destination(request, search_dev, page, list, cur_user,
 async def developers(request: Request, page: int=1, list: int=6, db: Session= Depends(get_db), 
                 cur_user: Developer= Depends(get_current_user)):
 
-    return await developers_page_destination(request, None, page, list, cur_user, None, db)
+    return await list_developers(request, None, page, list, '', cur_user, db)
     
 
 
 # function to list developers found
-@search_dev.get('', response_model=list[Dev_Response], include_in_schema= False)
-async def search_developer(request: Request, page: int= 1, list: int= 6, db: Session= Depends(get_db), 
+@search_dev_api.get('', response_model=list[Dev_Response], include_in_schema= False)
+async def search_dev(request: Request, page: int= 1, list: int= 6, db: Session= Depends(get_db), 
                         cur_user: Developer= Depends(get_current_user)):
     # getting search parameter
-    return await developers_page_destination(request, request.query_params.get('search_dev'), page, list, cur_user, None, db)
-     
+    param= request.query_params.get('input_param')
+    data_set= await developers_dao.search_developer(param, page, list, db)
+
+    if len(data_set) > 0:
+        return helper.templates.TemplateResponse("developers_found.html", 
+                                                {'request': request, 'user_in': cur_user, 'developers': data_set, 'param': param,
+                                                'allowed_limit': sorted(helper.ALLOWED_LIMITS), 'website_url': os.environ.get("website_url")})
+    else:
+        return await list_developers(request, None, page, list, f"No {param} found!", cur_user, db)
+    
 
 
 # function to create and save a new developer

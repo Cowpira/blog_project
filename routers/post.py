@@ -56,16 +56,7 @@ async def load_post_view_content(request, post_id, result, cur_user, db):
             'answers': answers, 'replies_by_answer': replies_by_answer, 'replies_ids': replies_answer_ids
         }
     )
-
-
-# function to load posts founs by tags or author
-async def load_posts_found(request, posts_list, cur_user, tag): 
-    return helper.templates.TemplateResponse(
-        "posts_found.html", {
-            'request': request, 'posts': posts_list, 'tag': tag, 'langs': languages,
-            'user_in': cur_user, 'allowed_limit': sorted(helper.ALLOWED_LIMITS)
-        }
-    )   
+     
 
 ##############################################################################################################################
 ############################################### PUBLIC FUNCTIONS FOR ALL USERS  ##############################################
@@ -90,16 +81,22 @@ async def view_post(request: Request, post_id: uuid.UUID, db: Session= Depends(g
 
 # function to search posts by tag
 @search_post_api.get('', status_code=status.HTTP_200_OK, include_in_schema= False)
-async def post_search(request: Request, tag: str | None= None, author_id: uuid.UUID | int=0, 
-                    page: int= 1, list: int= 6, cur_user: Developer= Depends(get_current_user), db: Session= Depends(get_db)):
+async def post_search(request: Request, tag: str | None= None, author_id: uuid.UUID | int=0, page: int= 1, 
+                    list: int= 6, cur_user: Developer= Depends(get_current_user), db: Session= Depends(get_db)):
+
     # list all posts found and return as paginated
     input_param= request.query_params.get('input_param')
     data_set= await post_dao.search_post(languages, tag, input_param, page, list, author_id, db)
 
     if not tag: tag= input_param
 
-    if data_set:
-        return await load_posts_found(request, data_set, cur_user, tag)
+    if len(data_set) > 0:
+        return helper.templates.TemplateResponse(
+                "posts_found.html", {
+                    'request': request, 'posts': data_set, 'tag': tag, 'langs': languages,
+                    'user_in': cur_user, 'allowed_limit': sorted(helper.ALLOWED_LIMITS)
+                }
+            ) 
     else:
         if input_param in languages:
             tag= input_param

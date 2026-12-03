@@ -128,7 +128,7 @@ async def seach_jobs(request: Request, job_param: str= None, page: int=1, list: 
                     cur_user: Person= Depends(get_current_user), db: Session= Depends(get_db)):
 
     # list all jobs found by parameter 
-    jobs_found= await jobs_dao.search_jobs(job_param, states, contracts, durations, locations, page, helper.total_items, db)
+    jobs_found= await jobs_dao.search_jobs(job_param, states, contracts, durations, locations, page, list, db)
     result= None
 
     if not jobs_found:
@@ -226,7 +226,6 @@ async def update_application_status(request: Request,  page: int=1, list: int=6,
             url=f"/restricted/job_applicants/{job_id}", 
             status_code= status.HTTP_303_SEE_OTHER
         )
-
 
 
 
