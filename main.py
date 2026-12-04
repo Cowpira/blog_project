@@ -133,36 +133,36 @@ async def logout(request: Request, response: Response, cur_user: Person= Depends
 
 
 # handling routers that does not exit
-# @app.exception_handler(StarletteHTTPException)
-# async def http_exception_handler(request: Request, exc: StarletteHTTPException):
-#     if request.method == 'GET':
-#         error_obj= http_responses.status_404_not_found(
-#             "bi bi-shield-exclamation",
-#             "Not Found <br> The page you tried to reach does not exist <br> Or the request is invalid!!"
-#         )
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if request.method == 'GET':
+        error_obj= http_responses.status_404_not_found(
+            "bi bi-shield-exclamation",
+            "Not Found <br> The page you tried to reach does not exist <br> Or the request is invalid!!"
+        )
 
-#         return helper.templates.TemplateResponse(
-#             "error_page.html", {'request': request, 'result': error_obj}) 
+        return helper.templates.TemplateResponse(
+            "error_page.html", {'request': request, 'result': error_obj}) 
 
-#     # Keep standard JSON 400 response for POST/PUT forms or API requests
-#     return JSONResponse(status_code=400, content={"detail": exc.detail})
+    # Keep standard JSON 400 response for POST/PUT forms or API requests
+    return JSONResponse(status_code=400, content={"detail": exc.detail})
 
 
 # handling invalid parameter requests
-# @app.exception_handler(RequestValidationError)
-# async def validation_exception_handler(request: Request, exc: RequestValidationError):
-#     if request.method == "GET":
-#         error_obj = http_responses.status_406_not_acceptable(
-#             "bi bi-link-45deg",
-#             "Invalid URL parameter <br> Please check the URL and try again!!"
-#         )
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    if request.method == "GET":
+        error_obj = http_responses.status_406_not_acceptable(
+            "bi bi-link-45deg",
+            "Invalid URL parameter <br> Please check the URL and try again!!"
+        )
 
-#         return helper.templates.TemplateResponse(
-#             "error_page.html",{"request": request, "result": error_obj}
-#         )
+        return helper.templates.TemplateResponse(
+            "error_page.html",{"request": request, "result": error_obj}
+        )
 
-#     # Keep standard JSON 422 response for POST/PUT forms or API requests
-#     return JSONResponse(status_code=422, content={"detail": exc.errors()})
+    # Keep standard JSON 422 response for POST/PUT forms or API requests
+    return JSONResponse(status_code=422, content={"detail": exc.errors()})
 
 ######################################################################################################################
 ###########################################  FUTURE PROGRAMMERS ROUTERS ##############################################

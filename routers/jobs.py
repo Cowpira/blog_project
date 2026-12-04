@@ -198,8 +198,9 @@ async def job_applicants(request: Request, page: int=1, list: int=6, job_id: uui
     if len(applicants_list) > 0:
         result= None
     else:
-        result= http_responses.status_204_no_content("bi bi-database-dash", "There is no applicants for this job!!")
+        result= http_responses.status_204_no_content("bi bi-database-dash", "No applicants for this job!!")
 
+    print(applicants_list)
     return helper.templates.TemplateResponse("job_applicants.html", { "request": request, 'result': result, 
                                                                     'applicants': applicants_list, 'user_in': cur_emp})
 
